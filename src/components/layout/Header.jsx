@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
@@ -20,11 +20,13 @@ import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import ThemeToggle from "./ThemeToggle";
 import NotificationPopover from "./NotificationPopover";
-import { createClient } from "@/lib/supabase/client";
 
-const supabase = createClient();
-
-const ADMIN_EMAIL = "arshiya.hasanii1386@gmail.com";
+const ADMIN_PROFILE = {
+    firstName: "Arshiya",
+    lastName: "Hasani",
+    email: "arshiya.hasanii1386@gmail.com",
+    image: "/Image/Arshiya.png",
+};
 
 const socialLinks = [
     {
@@ -51,70 +53,17 @@ const socialLinks = [
 ];
 
 function getInitials(firstName, lastName) {
-    const first = firstName?.trim()?.[0] || "";
-    const last = lastName?.trim()?.[0] || "";
-
-    return `${first}${last}`.toUpperCase() || "A";
+    return `${firstName[0]}${lastName[0]}`.toUpperCase();
 }
 
 export default function Header({ onMenuClick }) {
-    const [admin, setAdmin] = useState({
-        firstName: "",
-        lastName: "",
-        email: ADMIN_EMAIL,
-    });
-
     const [profileAnchor, setProfileAnchor] = useState(null);
 
-    useEffect(() => {
-        let isMounted = true;
-
-        async function loadAdminProfile() {
-            try {
-                const {
-                    data: { user },
-                    error: authError,
-                } = await supabase.auth.getUser();
-
-                if (authError) throw authError;
-                if (!user || !isMounted) return;
-
-                const { data: profile, error: profileError } = await supabase
-                    .from("profiles")
-                    .select("first_name, last_name")
-                    .eq("id", user.id)
-                    .maybeSingle();
-
-                if (profileError) throw profileError;
-                if (!isMounted) return;
-
-                setAdmin({
-                    firstName:
-                        profile?.first_name ||
-                        user.user_metadata?.first_name ||
-                        "",
-                    lastName:
-                        profile?.last_name ||
-                        user.user_metadata?.last_name ||
-                        "",
-                    email: ADMIN_EMAIL,
-                });
-            } catch (error) {
-                console.error("Header profile loading error:", error);
-            }
-        }
-
-        loadAdminProfile();
-
-        return () => {
-            isMounted = false;
-        };
-    }, []);
-
-    const fullName =
-        `${admin.firstName} ${admin.lastName}`.trim() || "Administrator";
-
-    const initials = getInitials(admin.firstName, admin.lastName);
+    const fullName = `${ADMIN_PROFILE.firstName} ${ADMIN_PROFILE.lastName}`;
+    const initials = getInitials(
+        ADMIN_PROFILE.firstName,
+        ADMIN_PROFILE.lastName
+    );
 
     const handleProfileOpen = (event) => {
         setProfileAnchor(event.currentTarget);
@@ -248,8 +197,8 @@ export default function Header({ onMenuClick }) {
                     }}
                 >
                     <Avatar
-                        src="/Image/Arshiya.png"
-                        alt="Arshiya"
+                        src={ADMIN_PROFILE.image}
+                        alt={fullName}
                         sx={{
                             width: 38,
                             height: 38,
@@ -329,8 +278,8 @@ export default function Header({ onMenuClick }) {
                         sx={{ alignItems: "center" }}
                     >
                         <Avatar
-                            src="/Image/Arshiya.png"
-                            alt="Arshiya"
+                            src={ADMIN_PROFILE.image}
+                            alt={fullName}
                             sx={{
                                 width: 64,
                                 height: 64,
@@ -365,7 +314,7 @@ export default function Header({ onMenuClick }) {
                                 noWrap
                                 sx={{ mt: 0.4 }}
                             >
-                                {ADMIN_EMAIL}
+                                {ADMIN_PROFILE.email}
                             </Typography>
                         </Box>
                     </Stack>
@@ -430,5 +379,5 @@ export default function Header({ onMenuClick }) {
                 </Box>
             </Popover>
         </Box>
-    );
+    )
 }
